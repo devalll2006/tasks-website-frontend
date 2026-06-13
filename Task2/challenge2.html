@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dynamic Product Cards</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f2f5;
+      padding: 30px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #222;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .sort-btn {
+      padding: 10px 24px;
+      font-size: 15px;
+      background: #4a90e2;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .sort-btn:hover { background: #357abd; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-name {
+      font-size: 17px;
+      font-weight: bold;
+      color: #222;
+    }
+
+    .card-price {
+      font-size: 18px;
+      color: #2a7d2a;
+      font-weight: bold;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: capitalize;
+      width: fit-content;
+    }
+
+    .badge.electronics  { background: #dbeafe; color: #1d4ed8; }
+    .badge.clothing     { background: #fce7f3; color: #9d174d; }
+    .badge.accessories  { background: #d1fae5; color: #065f46; }
+  </style>
+</head>
+<body>
+
+  <h2>Dynamic Product Cards</h2>
+
+  <div class="controls">
+    <button class="sort-btn" id="sortBtn">Sort by Price: Low -> High</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <script>
+    const products = [
+      { name: "Laptop",     price: 45000, inStock: true,  category: "electronics" },
+      { name: "Shirt",      price: 1200,  inStock: false, category: "clothing"    },
+      { name: "Phone",      price: 25000, inStock: true,  category: "electronics" },
+      { name: "Shoes",      price: 3500,  inStock: true,  category: "clothing"    },
+      { name: "Tablet",     price: 18000, inStock: false, category: "electronics" },
+      { name: "Watch",      price: 8000,  inStock: true,  category: "accessories" },
+      { name: "Bag",        price: 2200,  inStock: true,  category: "accessories" },
+      { name: "Headphones", price: 3000,  inStock: true,  category: "electronics" }
+    ];
+
+    const filtered = products.filter(p => p.inStock && p.price < 10000);
+    const grouped  = filtered.reduce((acc, { name, price, category }) => {
+      (acc[category] ??= []).push({ name, price });
+      return acc;
+    }, {});
+    
+    const totalValue = filtered.reduce((sum, p) => sum + p.price, 0);
+    console.log("Grouped by category:");
+    console.log(grouped);
+    console.log("Total value of in-stock items under ₹10,000: ₹" + totalValue);
+
+    const inStock = products.filter(p => p.inStock);
+    let ascending = true;
+
+    function formatPrice(price) {
+      return "₹" + price.toLocaleString("en-IN");
+    }
+
+    function renderCards(list) {
+      const grid = document.getElementById("grid");
+      grid.innerHTML = list.map(p => `
+        <div class="card">
+          <span class="card-name">${p.name}</span>
+          <span class="card-price">${formatPrice(p.price)}</span>
+          <span class="badge ${p.category}">${p.category}</span>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("sortBtn").addEventListener("click", function () {
+      ascending = !ascending;
+      this.textContent = ascending ? "Sort by Price: Low → High" : "Sort by Price: High → Low";
+      const sorted = [...inStock].sort((a, b) => ascending ? a.price - b.price : b.price - a.price);
+      renderCards(sorted);
+    });
+
+    // Initial render
+    renderCards(inStock);
+  </script>
+</body>
+</html>
